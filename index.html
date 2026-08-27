@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Спринт 11 дней — допса</title>
+<style>
+  :root{
+    --bg:#ffffff; --bg-alt:#f4f4f5; --bg-raise:#ffffff; --bg-hover:#ececee;
+    --border:#e2e2e5; --border-strong:#d0d0d5;
+    --tx:#1f1f22; --tx-muted:#5a5a63; --tx-faint:#8b8b95;
+    --acc:#6d3fd4; --acc-soft:#ede6ff; --acc-line:#c9b3ff;
+    --c-info:#2f7fd4; --c-info-bg:#eaf3fc;
+    --c-ok:#2e8b46; --c-ok-bg:#e8f6ec;
+    --c-warn:#b57314; --c-warn-bg:#fdf2e0;
+    --c-bad:#c73c3c; --c-bad-bg:#fceceb;
+    --c-quote:#6a6a74; --c-quote-bg:#f2f2f4;
+    --sans:ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;
+    --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#1e1e1e; --bg-alt:#161616; --bg-raise:#242424; --bg-hover:#2c2c2c;
+      --border:#303030; --border-strong:#3d3d3d;
+      --tx:#dadada; --tx-muted:#9b9b9b; --tx-faint:#6b6b6b;
+      --acc:#a882ff; --acc-soft:#2a2140; --acc-line:#5b4590;
+      --c-info:#5aa9f5; --c-info-bg:#16232f;
+      --c-ok:#5cc46e; --c-ok-bg:#152317;
+      --c-warn:#e0a33a; --c-warn-bg:#2a2113;
+      --c-bad:#ec6a6a; --c-bad-bg:#2c1717;
+      --c-quote:#9b9b9b; --c-quote-bg:#232323;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.22);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#1e1e1e; --bg-alt:#161616; --bg-raise:#242424; --bg-hover:#2c2c2c;
+    --border:#303030; --border-strong:#3d3d3d;
+    --tx:#dadada; --tx-muted:#9b9b9b; --tx-faint:#6b6b6b;
+    --acc:#a882ff; --acc-soft:#2a2140; --acc-line:#5b4590;
+    --c-info:#5aa9f5; --c-info-bg:#16232f;
+    --c-ok:#5cc46e; --c-ok-bg:#152317;
+    --c-warn:#e0a33a; --c-warn-bg:#2a2113;
+    --c-bad:#ec6a6a; --c-bad-bg:#2c1717;
+    --c-quote:#9b9b9b; --c-quote-bg:#232323;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.22);
+  }
+  :root[data-theme="light"]{
+    --bg:#ffffff; --bg-alt:#f4f4f5; --bg-raise:#ffffff; --bg-hover:#ececee;
+    --border:#e2e2e5; --border-strong:#d0d0d5;
+    --tx:#1f1f22; --tx-muted:#5a5a63; --tx-faint:#8b8b95;
+    --acc:#6d3fd4; --acc-soft:#ede6ff; --acc-line:#c9b3ff;
+    --c-info:#2f7fd4; --c-info-bg:#eaf3fc;
+    --c-ok:#2e8b46; --c-ok-bg:#e8f6ec;
+    --c-warn:#b57314; --c-warn-bg:#fdf2e0;
+    --c-bad:#c73c3c; --c-bad-bg:#fceceb;
+    --c-quote:#6a6a74; --c-quote-bg:#f2f2f4;
+    --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--sans);
+       font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+  /* ---------- workspace shell ---------- */
+  .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+  @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+
+  .sidebar{background:var(--bg-alt);border-right:1px solid var(--border);
+           position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+  .vault{padding:14px 14px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+  .vault-ico{width:26px;height:26px;border-radius:6px;background:var(--acc);flex:none;
+             display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
+  .vault-name{font-size:13px;font-weight:650;letter-spacing:-.01em;line-height:1.25}
+  .vault-sub{font-size:11px;color:var(--tx-faint);font-family:var(--mono)}
+
+  .tree{padding:8px 6px 24px;flex:1}
+  .folder{margin-top:10px}
+  .folder-lbl{display:flex;align-items:center;gap:6px;padding:4px 8px;font-size:11px;
+              text-transform:uppercase;letter-spacing:.08em;color:var(--tx-faint);font-weight:650}
+  .nav{display:block;width:100%;text-align:left;background:none;border:0;cursor:pointer;
+       font:inherit;color:var(--tx-muted);padding:5px 9px 5px 22px;border-radius:5px;
+       font-size:13.5px;line-height:1.35;position:relative;transition:background .12s,color .12s}
+  .nav:hover{background:var(--bg-hover);color:var(--tx)}
+  .nav:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+  .nav.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+  .nav .dot{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:5px;height:5px;
+            border-radius:50%;background:var(--border-strong)}
+  .nav.on .dot{background:var(--acc)}
+  .nav small{display:block;font-size:11px;color:var(--tx-faint);font-family:var(--mono);font-weight:400}
+  .nav.on small{color:var(--acc)}
+
+  /* ---------- main pane ---------- */
+  .pane{min-width:0;display:flex;flex-direction:column}
+  .tabbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--border);
+          display:flex;align-items:center;gap:10px;padding:0 18px;height:44px}
+  .crumb{font-size:13px;color:var(--tx-faint);font-family:var(--mono);
+         white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crumb b{color:var(--tx-muted);font-weight:500}
+  .spacer{flex:1}
+  .iconbtn{background:none;border:1px solid transparent;color:var(--tx-faint);cursor:pointer;
+           width:30px;height:30px;border-radius:6px;display:grid;place-items:center;font-size:15px}
+  .iconbtn:hover{background:var(--bg-hover);color:var(--tx)}
+  .iconbtn:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+  #menu{display:none}
+  /* Затемнение живёт вне грида и по умолчанию скрыто НА ЛЮБОЙ ширине.
+     Если объявить display:none только внутри медиазапроса, на широком окне
+     этот div станет видимым элементом грида и займёт первую колонку. */
+  .scrim{display:none;position:fixed;top:0;right:0;bottom:0;left:0;
+         background:rgba(0,0,0,.45);z-index:55}
+  @media(max-width:900px){#menu{display:grid}
+    .sidebar{position:fixed;z-index:60;width:262px;transform:translateX(-100%);transition:transform .2s}
+    .sidebar.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.35)}
+    .scrim.open{display:block}
+  }
+
+  .note{padding:34px 40px 90px;max-width:860px;width:100%}
+  @media(max-width:640px){.note{padding:22px 18px 70px}}
+
+  /* ---------- typography ---------- */
+  h1{font-size:29px;line-height:1.2;letter-spacing:-.02em;margin:0 0 4px;text-wrap:balance;font-weight:700}
+  h2{font-size:20px;line-height:1.3;letter-spacing:-.015em;margin:38px 0 12px;font-weight:670;text-wrap:balance;
+     padding-bottom:7px;border-bottom:1px solid var(--border)}
+  h3{font-size:15.5px;margin:26px 0 8px;font-weight:660;letter-spacing:-.005em;color:var(--tx)}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px;padding-left:22px}
+  li{margin:3px 0}
+  li::marker{color:var(--tx-faint)}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  strong{font-weight:660;color:var(--tx)}
+  code{font-family:var(--mono);font-size:.87em;background:var(--bg-alt);
+       border:1px solid var(--border);border-radius:4px;padding:.1em .35em}
+  .lede{color:var(--tx-muted);font-size:15.5px;margin-bottom:20px}
+
+  /* frontmatter block, like Obsidian properties */
+  .fm{background:var(--bg-alt);border:1px solid var(--border);border-radius:7px;
+      padding:10px 14px;margin:0 0 26px;font-family:var(--mono);font-size:12.5px;
+      display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+  .fm dt{color:var(--tx-faint)}
+  .fm dd{margin:0;color:var(--tx-muted)}
+
+  .tag{display:inline-block;font-family:var(--mono);font-size:11.5px;padding:1px 7px;
+       border-radius:11px;background:var(--acc-soft);color:var(--acc);
+       border:1px solid var(--acc-line);white-space:nowrap;line-height:1.5}
+  .tag.m{background:var(--c-info-bg);color:var(--c-info);border-color:transparent}
+  .tag.d{background:var(--c-ok-bg);color:var(--c-ok);border-color:transparent}
+  .tag.a{background:var(--acc-soft);color:var(--acc);border-color:transparent}
+
+  /* ---------- callouts ---------- */
+  .callout{border:1px solid var(--border);border-left:3px solid var(--cc,var(--c-info));
+           background:var(--ccb,var(--c-info-bg));border-radius:6px;padding:12px 15px;margin:16px 0}
+  .callout-title{display:flex;align-items:center;gap:7px;font-weight:660;font-size:13.5px;
+                 color:var(--cc,var(--c-info));margin-bottom:5px;letter-spacing:-.005em}
+  .callout>:last-child{margin-bottom:0}
+  .callout p,.callout li{font-size:14px}
+  .co-tip{--cc:var(--c-info);--ccb:var(--c-info-bg)}
+  .co-ok{--cc:var(--c-ok);--ccb:var(--c-ok-bg)}
+  .co-warn{--cc:var(--c-warn);--ccb:var(--c-warn-bg)}
+  .co-bad{--cc:var(--c-bad);--ccb:var(--c-bad-bg)}
+  .co-key{--cc:var(--acc);--ccb:var(--acc-soft)}
+  .co-quote{--cc:var(--c-quote);--ccb:var(--c-quote-bg)}
+
+  /* ---------- tables ---------- */
+  .tw{overflow-x:auto;margin:14px 0;border:1px solid var(--border);border-radius:7px}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:440px}
+  th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{background:var(--bg-alt);font-weight:640;font-size:12px;text-transform:uppercase;
+     letter-spacing:.05em;color:var(--tx-muted);white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .bar{display:inline-block;height:7px;border-radius:3px;background:var(--acc);vertical-align:middle;margin-right:7px}
+
+  /* ---------- day cards ---------- */
+  .day{border:1px solid var(--border);border-radius:9px;background:var(--bg-raise);
+       margin:0 0 16px;overflow:hidden;box-shadow:var(--shadow)}
+  .day.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),var(--shadow)}
+  .day-h{display:flex;align-items:baseline;gap:11px;padding:12px 16px;
+         background:var(--bg-alt);border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .day-n{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--acc);
+         font-variant-numeric:tabular-nums}
+  .day-d{font-size:13.5px;color:var(--tx-muted)}
+  .day-h .spacer{flex:1;min-width:8px}
+  .day-hrs{font-family:var(--mono);font-size:12px;color:var(--tx-faint)}
+  .badge{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:10px;
+         background:var(--c-warn-bg);color:var(--c-warn);font-weight:600}
+  .badge.light{background:var(--c-ok-bg);color:var(--c-ok)}
+  .badge.ctl{background:var(--c-bad-bg);color:var(--c-bad)}
+  .blocks{padding:14px 16px 16px;display:flex;flex-direction:column;gap:16px}
+  .blk{padding:2px 0 2px 15px;border-left:3px solid var(--border-strong);border-radius:2px}
+  .blk.k-m{border-left-color:var(--c-info)}
+  .blk.k-a{border-left-color:var(--acc)}
+  .blk.k-d{border-left-color:var(--c-ok)}
+  .blk-h{display:flex;align-items:center;gap:9px;margin-bottom:8px;flex-wrap:wrap}
+  .blk-n{font-weight:700;font-size:15px;letter-spacing:-.01em}
+  .blk-t{font-family:var(--mono);font-size:11.5px;color:var(--tx-faint);
+         border:1px solid var(--border);border-radius:9px;padding:1px 8px}
+  .cnt{font-family:var(--mono);font-size:11.5px;padding:1px 8px;border-radius:9px;font-weight:650;
+       background:var(--bg-alt);border:1px solid var(--border-strong);color:var(--tx-muted)}
+  .sublabel{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;
+            color:var(--tx-faint);font-weight:700;margin:12px 0 5px}
+  .sublabel:first-child{margin-top:0}
+  /* столбик точных формулировок из конспекта */
+  .fl{list-style:none;margin:0 0 2px;padding:0;
+      display:grid;grid-template-columns:1fr;gap:2px}
+  @media(min-width:1150px){.fl.two{grid-template-columns:1fr 1fr;gap:2px 22px}}
+  .fl li{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline;
+         font-size:14.2px;line-height:1.5;margin:0;padding:2px 0;color:var(--tx)}
+  .fl li::marker{content:none}
+  .fk{font-family:var(--mono);font-size:9.5px;font-weight:700;letter-spacing:.06em;
+      text-transform:uppercase;padding:2px 5px;border-radius:4px;white-space:nowrap;
+      background:var(--bg-alt);border:1px solid var(--border);color:var(--tx-faint);
+      position:relative;top:-1px}
+  .fk.Теор{background:var(--c-info-bg);color:var(--c-info);border-color:transparent}
+  .fk.Опр{background:var(--acc-soft);color:var(--acc);border-color:transparent}
+  .fk.След,.fk.Утв{background:var(--c-ok-bg);color:var(--c-ok);border-color:transparent}
+  .fk.Зам{background:transparent;color:var(--tx-faint)}
+  .fl li.hasp{background:var(--c-warn-bg);border-radius:5px;padding:3px 7px;margin:1px -7px}
+  .pf{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;
+      color:var(--c-warn);white-space:nowrap;margin-left:6px}
+  .blk ul{margin:0 0 2px;padding-left:20px}
+  .blk li{font-size:15px;color:var(--tx);margin:5px 0;line-height:1.58}
+  .blk li b{font-weight:650}
+  .blk li code{font-size:.85em}
+  .ctlbox{margin:0 16px 14px;border-left:3px solid var(--c-bad);background:var(--c-bad-bg);
+          border-radius:5px;padding:10px 13px;font-size:13.5px}
+  .ctlbox b{color:var(--c-bad)}
+  .notebox{margin:0 16px 14px;border-left:3px solid var(--acc);background:var(--acc-soft);
+           border-radius:5px;padding:10px 13px;font-size:13.5px}
+  .notebox b{color:var(--acc)}
+  .badge.note{background:var(--acc-soft);color:var(--acc)}
+
+  .weekintro{border-left:3px solid var(--acc);padding:2px 0 2px 15px;margin:0 0 24px}
+  .weekintro p{margin:0;color:var(--tx-muted);font-size:14.5px}
+
+  /* today hero */
+  .hero{border:1px solid var(--acc-line);background:var(--acc-soft);border-radius:10px;
+        padding:18px 20px;margin:0 0 22px}
+  .hero-k{font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+          color:var(--acc);font-weight:650}
+  .hero-v{font-size:25px;font-weight:700;letter-spacing:-.02em;margin:3px 0 2px}
+  .hero-s{color:var(--tx-muted);font-size:14px}
+  .prog{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin-top:13px;
+        border:1px solid var(--acc-line)}
+  .prog i{display:block;height:100%;background:var(--acc)}
+
+  /* полоса с датами пересдачи */
+  .exam{display:flex;align-items:stretch;gap:0;border:1px solid var(--border);border-radius:9px;
+        background:var(--bg-raise);margin:0 0 14px;overflow:hidden}
+  .exam-i{flex:1;min-width:0;padding:11px 15px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px}
+  .exam-sep{width:1px;background:var(--border);flex:none}
+  .exam-k{flex-basis:100%;font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;
+          text-transform:uppercase;color:var(--tx-faint);font-weight:700;margin-bottom:3px}
+  .exam-v{font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--acc)}
+  .exam-u{font-size:13px;color:var(--tx-muted)}
+  .exam-d{flex-basis:100%;font-size:12px;color:var(--tx-faint);font-family:var(--mono);margin-top:2px}
+  @media(max-width:640px){.exam{flex-direction:column}.exam-sep{width:auto;height:1px}}
+
+  /* полоса дней недели */
+  .wkstrip{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 22px}
+  .wkd{border:1px solid var(--border);background:var(--bg-raise);border-radius:8px;
+       padding:7px 11px;cursor:pointer;font:inherit;text-align:left;min-width:78px;
+       transition:border-color .12s,background .12s}
+  .wkd:hover{border-color:var(--acc-line);background:var(--bg-hover)}
+  .wkd:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+  .wkd.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+  .wkd b{display:block;font-family:var(--mono);font-size:13.5px;font-weight:700;
+         font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .wkd span{display:block;font-size:11px;color:var(--tx-faint);font-family:var(--mono);margin-top:1px}
+  .wkd i{display:flex;gap:3px;margin-top:5px;font-style:normal}
+  .wkd i em{width:14px;height:3px;border-radius:2px;background:var(--border-strong);font-style:normal}
+  .wkd i em.m{background:var(--c-info)} .wkd i em.a{background:var(--acc)} .wkd i em.d{background:var(--c-ok)}
+
+  /* сводка нагрузки в шапке дня */
+  .load{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 12px;margin-top:-4px}
+  .load span{font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:9px;
+             background:var(--bg-alt);border:1px solid var(--border);color:var(--tx-muted)}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:0 0 24px}
+  .kpi{border:1px solid var(--border);border-radius:8px;padding:11px 13px;background:var(--bg-raise)}
+  .kpi b{display:block;font-size:21px;font-weight:700;letter-spacing:-.02em;
+         font-variant-numeric:tabular-nums;line-height:1.15}
+  .kpi span{font-size:11.5px;color:var(--tx-faint);font-family:var(--mono)}
+
+  hr{border:0;border-top:1px solid var(--border);margin:34px 0}
+  .hidden{display:none}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  /* ---- плашка повторений: липкая, видна на любой вкладке ---- */
+  .repbar{position:sticky;top:44px;z-index:18;display:flex;align-items:stretch;gap:0;
+          background:var(--bg-alt);border-bottom:1px solid var(--border);
+          padding:0;flex-wrap:wrap}
+  .rb-l{flex:1;min-width:0;padding:9px 18px;display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+  .rb-r{padding:9px 18px;display:flex;align-items:baseline;gap:6px;
+        border-left:1px solid var(--border);white-space:nowrap}
+  .rb-k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+        color:var(--tx-faint);font-weight:700}
+  .rb-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .rc{background:var(--bg-raise);border:1px solid var(--border-strong);border-radius:7px;
+      padding:3px 9px;cursor:pointer;font:inherit;font-size:13px;font-weight:650;color:var(--acc);
+      display:inline-flex;align-items:baseline;gap:7px;line-height:1.35;transition:border-color .12s}
+  .rc:hover{border-color:var(--acc)}
+  .rc:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+  .rc em{font-style:normal;font-weight:400;font-size:11.5px;color:var(--tx-faint);font-family:var(--mono)}
+  .rc-none{color:var(--tx-faint);font-weight:400;cursor:default;border-style:dashed}
+  .rb-r b{font-size:17px;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+  .rb-u{font-size:12px;color:var(--tx-muted)}
+  @media(max-width:700px){.rb-r{border-left:0;border-top:1px solid var(--border);width:100%}}
+  .fk.Док{background:var(--c-warn-bg);color:var(--c-warn);border-color:transparent}
+</style>
+</head>
+<body>
+<div class="scrim" id="scrim"></div>
+<div class="app">
+  <aside class="sidebar" id="sb">
+    <div class="vault">
+      <div class="vault-ico">11</div>
+      <div>
+        <div class="vault-name">Спринт до допсы</div>
+        <div class="vault-sub">27 авг – 6 сен · 3 предмета</div>
+      </div>
+    </div>
+    <nav class="tree" id="tree"></nav>
+  </aside>
+  <main class="pane">
+    <div class="tabbar">
+      <button class="iconbtn" id="menu" aria-label="Меню">☰</button>
+      <div class="crumb" id="crumb"></div>
+      <div class="spacer"></div>
+      <button class="iconbtn" id="theme" aria-label="Тема">◐</button>
+    </div>
+    <div id="rbar"></div>
+    <div class="note" id="note"></div>
+  </main>
+</div>
+<script>
+const THEORY={
+ 1:[{k:"Зам",t:"Список специальных функций"},{k:"Опр",t:"Интегралы Эйлера и области их определения"},{k:"Теор",t:"Формула понижения Γ",p:1},{k:"Теор",t:"Формула понижения B",p:1},{k:"След",t:"Значение B при целом втором аргументе"},{k:"Теор",t:"Симметричность B"},{k:"Теор",t:"Альтернативная формула для B"},{k:"Теор",t:"Формула Эйлера-Гаусса"},{k:"Теор",t:"Формула дополнения"},{k:"Теор",t:"Связь B и Γ"}],
+ 2:[{k:"Опр",t:"Числовой ряд, частичные суммы, сходимость"},{k:"Зам",t:"Сумма геометрического ряда"},{k:"Теор",t:"Необходимое условие сходимости",p:1},{k:"Зам",t:"Сокращение НСНМ — начиная с некоторого места"},{k:"Утв",t:"Сходимость НСНМ"},{k:"Утв",t:"О расстановке скобок"},{k:"Утв",t:"Раскрытие скобок (обратное к предыдущему)"},{k:"Теор",t:"Критерий Коши"},{k:"Опр",t:"Абсолютная сходимость ряда"},{k:"Теор",t:"Критерий сходимости ряда с неотр. слагаемыми",p:1},{k:"Теор",t:"Абсолютная сходимость влечёт сходимость",p:1},{k:"Опр",t:"Условная сходимость ряда"}],
+ 3:[{k:"Теор",t:"Признак сравнения",p:1},{k:"След",t:"(признака сравнения) Мажорантный признак для знакопеременных рядов"},{k:"Теор",t:"Радикальный признак Коши",p:1},{k:"Теор",t:"Признак Даламбера",p:1},{k:"Теор",t:"Признак сгущения Коши"},{k:"Теор",t:"Интегральный признак Коши"},{k:"Зам",t:"Оценка частичной суммы через интеграл"},{k:"Теор",t:"Признак Лейбница",p:1},{k:"Зам",t:"Знакочередующийся ряд"},{k:"След",t:"Следствие из преобразования Абеля"},{k:"Теор",t:"Признак Абеля — Дирихле"},{k:"Опр",t:"Перестановка членов ряда"},{k:"Теор",t:"Перестановка в абс. сход. рядах"},{k:"Теор",t:"Римана о перестановках условно сходящихся рядов"}],
+ 4:[{k:"Опр",t:"Функциональная последовательность и функциональный ряд"},{k:"Опр",t:"Поточечная сходимость"},{k:"Зам",t:"Развёрнутая запись поточечной сходимости"},{k:"Опр",t:"Равномерная сходимость"},{k:"Зам",t:"Равномерная сходимость влечёт поточечную"},{k:"Зам",t:"Равномерная сходимость функционального ряда"},{k:"Теор",t:"Непрерывность равномерного предела непрерывной функции"},{k:"Зам",t:"Равномерность в условии отбросить нельзя"},{k:"Теор",t:"Интеграл и равномерная сходимость"},{k:"Теор",t:"Мажорантный признак Вейерштрасса"}],
+ 5:[{k:"Опр",t:"Степенной ряд и его коэффициенты"},{k:"Опр",t:"Область сходимости"},{k:"Теор",t:"Абеля"},{k:"Опр",t:"Радиус сходимости степенного ряда"},{k:"Зам",t:"Поведение степенного ряда внутри и вне круга сходимости"},{k:"Теор",t:"Формула Коши-Адамара",p:1},{k:"След",t:"Формула Даламбера для радиуса"},{k:"След",t:"Совпадение пределов Даламбера и Коши"},{k:"След",t:"Равномерная сходимость степенного ряда на отрезке внутри круга"},{k:"След",t:"Почленное интегрирование степенного ряда"},{k:"Теор",t:"Совпадение радиусов сходимости ряда и его почленной производной"},{k:"Теор",t:"Дифференцирование степенного ряда"},{k:"Опр",t:"Ряд Тейлора функции"},{k:"Зам",t:"Ряд Маклорена"},{k:"Опр",t:"Аналитичность функции в точке"},{k:"След",t:"Единственность разложения в степенной ряд"},{k:"Теор",t:"Критерий аналитичности"}],
+ 6:[{k:"Опр",t:"Дифференциальное уравнение n-го порядка и его решение"},{k:"Опр",t:"Задача Коши"},{k:"Зам",t:"Задача Коши для уравнения первого порядка"},{k:"Теор",t:"Пикара (существование и единственность решения задачи Коши)"},{k:"Опр",t:"Первый интеграл дифференциального уравнения"},{k:"Зам",t:"Производная вдоль решения (цепное правило)"},{k:"Теор",t:"Критерий первого интеграла",p:1},{k:"След",t:"Уравнение с разделяющимися переменными"},{k:"Теор",t:"Общее решение уравнения y′ = λy",p:1},{k:"Опр",t:"Линейное однородное и неоднородное уравнение первого порядка"},{k:"Теор",t:"Решение ОЛДУ 1-го порядка",p:1},{k:"Зам",t:"Решение задачи Коши для однородного уравнения"}],
+ 7:[{k:"Теор",t:"Решение ЛДУ 1-го порядка",p:1},{k:"Зам",t:"Решение задачи Коши для неоднородного уравнения"},{k:"Опр",t:"Линейный дифференциальный оператор n-го порядка"},{k:"Опр",t:"Задача Коши для линейного уравнения n-го порядка"},{k:"Теор",t:"Линейная комбинация решений однородного уравнения — тоже решение",p:1},{k:"Опр",t:"Определитель Вронского (вронскиан)"},{k:"Теор",t:"Линейная зависимость влечёт вырожденность вронскиана"},{k:"Теор",t:"Критерий линейной независимости решений через вронскиан"},{k:"Опр",t:"Фундаментальная система решений (ФСР)"},{k:"Теор",t:"О существовании ФСР"},{k:"Теор",t:"Общее решение ОЛДУ n-го порядка"},{k:"Теор",t:"Общее решение ЛДУ n-го порядка",p:1}]
+};
+
+/* Вопросы зачёта АиГ 38–76 — дословно со списка etumath.
+   Порядок дней задан частотой темы в билетах, а не номером вопроса. */
+const AIGQ={
+ 1:[{n:44,t:'Собственные числа и собственные векторы оператора. Собственные подпространства'},
+    {n:45,t:'Характеристический многочлен оператора'},
+    {n:46,t:'Алгоритм поиска собственных чисел и векторов'},
+    {n:47,t:'Представление матрицы оператора в диагональной форме'},
+    {n:48,t:'Жорданов базис и жорданова форма матрицы'}],
+ 2:[{n:49,t:'Сопряжённый оператор'},
+    {n:50,t:'Матрица сопряжённого оператора: леммы, транспонированное сопряжение, матрица Грама'},
+    {n:51,t:'Скалярное произведение в комплексном пространстве'},
+    {n:52,t:'Самосопряжённый оператор'},
+    {n:53,t:'Свойства собственных значений самосопряжённых операторов'},
+    {n:54,t:'Инвариантность собственного подпространства'},
+    {n:55,t:'Существование базиса, составленного из собственных векторов самосопряжённого оператора'}],
+ 3:[{n:63,t:'Приведение квадратичной формы к сумме квадратов ортогональных преобразований'},
+    {n:64,t:'Приведение квадратичной формы к сумме квадратов методом Лагранжа'},
+    {n:65,t:'Приведение квадратичной формы к сумме квадратов методом Якоби'},
+    {n:66,t:'Закон инерции'},
+    {n:67,t:'Положительно определённые квадратичные формы. Критерий Сильвестра'}],
+ 4:[{n:56,t:'Унитарные операторы'},
+    {n:57,t:'Свойства унитарного оператора: сохранение скалярного произведения, характеризация, нормосохраняющий оператор унитарен, модуль собственного значения, инвариантность ортогонального дополнения'},
+    {n:58,t:'Существование ортогонального базиса из собственных векторов унитарного оператора'},
+    {n:59,t:'Ортогональные операторы и их свойства'},
+    {n:60,t:'Билинейные формы'},
+    {n:61,t:'Матрица билинейной формы. Теорема о смене базиса для матрицы билинейной формы'},
+    {n:62,t:'Квадратичная форма. Матрица квадратичной формы'}],
+ 5:[{n:38,t:'Групповое свойство операторов'},
+    {n:39,t:'Обратный оператор'},
+    {n:40,t:'Аннулирующий многочлен'},
+    {n:41,t:'Определение инвариантного подпространства'},
+    {n:42,t:'Инвариантность ядра оператора. Инвариантность образа оператора'},
+    {n:43,t:'Свойства инвариантных подпространств'}],
+ 6:[{n:68,t:'Кривые второго порядка'},
+    {n:69,t:'Поверхности второго порядка'},
+    {n:70,t:'Линейный дифференциальный оператор с постоянными коэффициентами'},
+    {n:71,t:'Определитель Вронского и условие линейной независимости функций'},
+    {n:72,t:'Матрица линейного дифференциального оператора'}],
+ 7:[{n:73,t:'Характеристический многочлен линейного дифференциального оператора'},
+    {n:74,t:'Ядро линейного дифференциального оператора'},
+    {n:75,t:'Общее решение линейного однородного дифференциального уравнения'},
+    {n:76,t:'Общее решение линейного неоднородного дифференциального оператора (теорема о сдвиге)'}]
+};
+
+/* Доказательства дискретки — дословно из «К Билеты 2СЕМ (Теория)».
+   Четыре уже выучены (a+b ⋮ m, ab ⋮ m, размещения, сочетания) и сюда не входят. */
+const DISC={
+ 1:[{t:'Если <code>a</code> делится на <code>b</code>, а <code>b</code> делится на <code>c</code>, то <code>a</code> делится на <code>c</code>'},
+    {t:'Если <code>a − b ⋮ m</code>, то остатки от деления <code>a</code> и <code>b</code> на <code>m</code> совпадают'}],
+ 2:[{t:'Сравнения по модулю <code>m ∈ ℕ</code> можно умножать на число'},
+    {t:'Если <code>ax ≡ ay (mod m)</code>, то <code>x ≡ y (mod m/(a,m))</code>'}],
+ 3:[{t:'В расширенном алгоритме Евклида <code>p_k·q_(k−1) − q_k·p_(k−1) = (−1)^(k+1)</code>'},
+    {t:'В расширенном алгоритме Евклида <code>a·q_k − b·p_k = (−1)^k·r_k</code>'}],
+ 4:[{t:'В обозначениях расширенного алгоритма Евклида <code>p_k/q_k − p_(k−2)/q_(k−2) = (−1)^k·a_k / (q_k·q_(k−2))</code>'},
+    {t:'Для обобщённой цепной дроби <code>α = (a_0; a_1, …, a_(k−1), α_k)</code> верно <code>α = (p_(k−1)·α_k + p_(k−2)) / (q_(k−1)·α_k + q_(k−2))</code>'}],
+ 5:[{t:'Для бесконечной цепной дроби последовательность подходящих дробей <code>p_n/q_n</code> имеет предел'},
+    {t:'<code>φ(p^n) = p^(n−1)·(p−1)</code> для простых <code>p</code>'}],
+ 6:[{t:'Теорема Ферма–Эйлера: <code>a^φ(m) ≡ 1 (mod m)</code> для взаимно простых <code>a</code> и <code>m</code>'},
+    {t:'Количество систем сравнений по взаимно простым модулям равно количеству остатков по модулю <code>m_1·m_2·…·m_n</code>'}],
+ 7:[{t:'Количество перестановок <code>n</code> элементов равно <code>n!</code>'},
+    {t:'Количество <code>n</code>-буквенных слов в алфавите из <code>k</code> символов равно <code>k^n</code>'},
+    {t:'Количество подмножеств <code>n</code>-элементного множества равно <code>2^n</code>'}],
+ 8:[{t:'Формула Паскаля <code>C_n^k = C_(n−1)^k + C_(n−1)^(k−1)</code> — учить именно в этом виде, в билете 43 напечатано с опечаткой'}],
+ 9:[{t:'Формулы перевода двоичного кода в код Грея и обратно взаимно обратны'},
+    {t:'Формула кода Грея действительно даёт зеркальный код'},
+    {t:'Формула кода Грея даёт код, соседние числа в котором отличаются ровно в одном бите'}]
+};
+
+const M='Матан', A='АиГ', D='Дискретка', R='Повторение';
+const days=[
+{n:1,d:'27 авг',w:'чт',ph:1,h:'9 ч',b:[
+ [M,'3,0 ч','m',[
+  `§Теория · Интегралы, Раздел 10 — «Специальные функции»`,
+  `@theory`,
+  `§Практика`,
+  `Γ и B — прорешать три значения по формуле понижения: <code>Γ(4)</code>, <code>B(2,3)</code>, <code>Γ(1/2)</code>. Это единственная практика, которая нужна от раздела 10`,
+  `§Ловушка`,
+  `<code>Γ(x)</code> сходится при <code>x &gt; 0</code>: особенность в нуле из-за <code>t^(x−1)</code>, на бесконечности гасится <code>e^(−t)</code>. Спрашивают именно область сходимости`],'3 задачи'],
+ [A,'2,5 ч','a',[
+  `§Теория · вопросы 44–48 — вторая по частоте тема курса, 10 попаданий в 20 билетах`,
+  `@aigq`,
+  `§Задачи`,
+  `<b>3-18.2</b> является ли <code>λ = −1</code> собственным числом матрицы (2,−2,2; 3,−3,2; 3,−7,6) — считать <code>det(A + E)</code>`,
+  `<b>3-1.2</b> невырожденный <code>A</code> имеет собственное число <code>λ</code> и вектор <code>u</code>; что у <code>A⁻¹</code>`,
+  `<b>3-22.1</b> что такое собственное подпространство и сколько их максимум в <code>ℝⁿ</code>`],'3 задачи'],
+ [D,'3,0 ч','d',[
+  `§Доказательства — писать целиком на листе`,
+  `@disc`,
+  `§Практика · цепная дробь рациональная и диофантово уравнение`,
+  `Разложить <code>32/27</code> алгоритмом Евклида → <code>[1; 5, 2, 2]</code>. Обратный ход → решить <code>32x + 27y = 805</code>, выписать общее решение, проверить наличие натуральных`,
+  `Затем сам: <code>28/27</code> из билета 43 п.6`],'2 док-ва · 2 задачи'],
+ [R,'45 мин','',[
+  `§Первый день спринта`,
+  `Точечно повторять нечего. Вместо этого — <b>сплошной прогон того, что уже выучено</b>: разделы 1–9 «Интегралов» (56 формулировок) и вопросы АиГ 1–37`,
+  `Темп 12 секунд на пункт, не вспомнил — отметил красным и пошёл дальше. Это займёт ~19 минут и покажет, что из старого просело`]]]},
+
+{n:2,d:'28 авг',w:'пт',ph:1,h:'9 ч',b:[
+ [M,'3,0 ч','m',[
+  `§Теория · Числовые ряды, Раздел 1 — начало`,
+  `@theory`,
+  `§Практика · признак сравнения`,
+  `Разобрать пример 5 из <b>«К Признаки сходимости рядов»</b> (ПСС с эталоном <code>1/n^p</code>), решить 4 своих на дроби вида <code>P_k(n)/Q_m(n)</code>`,
+  `§Ловушка`,
+  `Эталон выбирается как <code>1/n^(m−k)</code> — разность степеней знаменателя и числителя, а не степень знаменателя`],'4 задачи'],
+ [A,'2,5 ч','a',[
+  `§Теория · вопросы 49–55 — <b>самая частая тема курса, 13 попаданий</b>`,
+  `@aigq`,
+  `§Ключ 1 — читай произведение задом наперёд`,
+  `Произведение самосопряжённых самосопряжённо ⟺ запись читается одинаково в обе стороны, потому что <code>(XY)* = Y*X*</code>`,
+  `§Задачи`,
+  `<b>3-16.2</b> <code>A²</code> · <b>3-20.2</b> <code>BA²B</code> · <b>3-21.2</b> <code>ABA</code> / <code>BABA</code> / <code>BA−AB</code> / <code>A+2B</code> · <b>3-8.3</b> как определить самосопряжённость по матрице в ОНБ`],'4 задачи'],
+ [D,'3,0 ч','d',[
+  `§Доказательства`,
+  `@disc`,
+  `§Практика · <code>√N</code> в периодическую цепную дробь`,
+  `Разобрать <code>√880 = [29; 1,1,1,58]</code> из конспекта: итерации выделения целой части, признак начала периода <code>a_k = 2a_0</code>`,
+  `Затем сам: <code>√125</code> из билета 21. Таблица <code>p_k/q_k</code>, оценка точности сверху <code>1/(q_3·q_4)</code> и снизу <code>1/(q_3·(q_4+q_3))</code>, проверить пороги 1/671 и 1/677`],'2 док-ва · 2 задачи'],
+ [R,'45 мин','',[`@rep`]]]},
+
+{n:3,d:'29 авг',w:'сб',ph:1,h:'9 ч',b:[
+ [M,'3,0 ч','m',[
+  `§Теория · Числовые ряды: конец Раздела 1 и весь Раздел 2`,
+  `@theory`,
+  `§Практика · Даламбер и радикальный Коши`,
+  `<b>Даламбер</b> — работает на <code>n!</code>, <code>aⁿ</code>, произведениях. Разобрать примеры 1–2 из конспекта, решить 3`,
+  `<b>Радикальный Коши</b> — когда весь член в степени <code>n</code>. Разобрать пример 3, решить 2`,
+  `§Ловушки`,
+  `<code>(n+1)! = n!·(n+1)</code>, а не <code>n!+1</code> · <code>2^(n+1) = 2·2ⁿ</code>, а не <code>2ⁿ+2</code> · при <code>L = 1</code> признак ответа не даёт`],'5 задач'],
+ [A,'2,5 ч','a',[
+  `§Теория · вопросы 63–67 — квадратичные формы, 7 попаданий`,
+  `@aigq`,
+  `§Задачи`,
+  `<b>3-19.4</b> метод Якоби для <code>x²−y²+2z²−4xy+6xz</code>`,
+  `<b>3-4.4</b> закон инерции: привести <code>xy − xz</code> к каноническому виду двумя разными способами и сравнить сигнатуры`,
+  `<b>3-18.5</b> сформулировать критерий Сильвестра, придумать форму в <code>ℝ²</code> и применить`,
+  `<b>3-22.3</b> по матрице (6,−2; −2,1) записать форму, проверить положительную определённость`],'4 задачи'],
+ [D,'3,0 ч','d',[
+  `§Доказательства`,
+  `@disc`,
+  `§Практика · сравнения второй степени`,
+  `<code>x² ≡ 42 (mod 19)</code> через разность квадратов. Затем <code>x² ≡ 42 (mod 247)</code>: разложить модуль <code>247 = 13·19</code>, решить по каждому, склеить КТО`,
+  `Выписать все четыре комбинации корней — это и есть ответ`],'2 док-ва · 2 задачи'],
+ [R,'45 мин','',[`@rep`]]]},
+
+{n:4,d:'30 авг',w:'вс',ph:1,h:'8 ч',b:[
+ [M,'3,0 ч','m',[
+  `§Теория · Числовые ряды, Раздел 3 — функциональные последовательности`,
+  `@theory`,
+  `§Практика · Лейбниц и классификация АС/УС`,
+  `Три способа проверить монотонность: алгебраический, предельный, <b>дифференциальный через <code>f′(x) &lt; 0</code></b> — последний универсальный. Разобрать 3 примера из <b>«К Знакочередующиеся ряды»</b>, решить 4`,
+  `§Ловушка`,
+  `Остановиться после Лейбница нельзя: <b>обязательно проверить ряд модулей</b>, иначе не отличишь абсолютную сходимость от условной`],'4 задачи'],
+ [A,'2,5 ч','a',[
+  `§Теория · вопросы 56–62 — унитарные, ортогональные, билинейные формы`,
+  `@aigq`,
+  `§Задачи`,
+  `<b>3-21.1</b> какие числа могут быть собственными у унитарного оператора — проверять <code>|λ| = 1</code>`,
+  `<b>3-29.5</b> как связаны матрицы билинейной формы в разных базисах`,
+  `<b>3-32.3</b> ловушка: <code>(A*B + AB*)* = B*A + BA*</code>, это <b>не</b> исходное выражение, ответ «нет»`,
+  `<b>3-23.4</b> может ли характеристический многочлен самосопряжённого быть <code>λ²+8λ+25</code> — нет, корни комплексные`],'4 задачи'],
+ [D,'2,5 ч','d',[
+  `§Доказательства`,
+  `@disc`,
+  `§Практика · уравнение <code>φ(x) = 276</code>`,
+  `Найти нечётное решение больше 277, затем <b>все</b> решения с доказательством полноты списка. Ключ — перебор чётных делителей 276, кратных 23: <code>p−1 ∈ {23, 46, 92, 138, 276}</code>`],'2 док-ва · 1 задача'],
+ [R,'45 мин','',[`@rep`]]]},
+
+{n:5,d:'31 авг',w:'пн',ph:1,h:'9 ч',b:[
+ [M,'3,5 ч','m',[
+  `§Теория · Числовые ряды, Раздел 4 — степенные ряды. Самый большой блок спринта`,
+  `@theory`,
+  `§Практика · область сходимости`,
+  `Найти <code>R</code> по Коши–Адамару, затем <b>обязательно исследовать обе границы отдельно</b>. Разобрать пример 1 из <b>«К Функциональные ряды»</b>, решить 3`,
+  `Ряды с пропусками <code>Σc_n·x^(kn)</code>: замена <code>t = x^k</code>, найти <code>R_t</code>, вернуться к <code>x</code>. Разобрать пример 2, решить 1`,
+  `§Ловушка`,
+  `Прямое применение Коши–Адамара к ряду с пропусками даёт <b>неверный радиус</b>. Замена обязательна`],'4 задачи'],
+ [A,'2,5 ч','a',[
+  `§Теория · вопросы 38–43 — действия над операторами, инвариантные подпространства`,
+  `@aigq`,
+  `§Задачи`,
+  `<b>3-7.4</b> у какого оператора <code>ℝ³</code> нулевой образ и какие у него инвариантные подпространства`,
+  `<b>3-26.2</b> пример инвариантного подпространства для оператора симметрии относительно плоскости <code>Oyz</code>`,
+  `<b>3-32.4</b> что такое группа и как это связано с линейным пространством`],'3 задачи'],
+ [D,'2,5 ч','d',[
+  `§Доказательства`,
+  `@disc`,
+  `§Практика · производящие функции, однородный случай`,
+  `<code>a_n = 18a_(n−2) − 81a_(n−4)</code>, начальные <code>3, −27, 27, −243</code>. Свернуть ряд, привести к <code>3(1−9x)/((1−3x)(1+3x))</code>, разложить на простейшие, получить <code>a_n = [6(−1)^n − 3]·3^n</code>`],'2 док-ва · 1 задача'],
+ [R,'45 мин','',[`@rep`]]]},
+
+{n:6,d:'1 сен',w:'вт',ph:1,h:'9 ч',b:[
+ [M,'3,0 ч','m',[
+  `§Теория · Дифференциальные уравнения — первая половина`,
+  `@theory`,
+  `§Практика · разделяющиеся переменные и однородные`,
+  `<b>Разделяющиеся:</b> разобрать 3 примера, решить 2. <b>Обязательно проверять корни <code>g(y) = 0</code></b> на особые решения`,
+  `<b>Однородные:</b> замена <code>y = tx</code>, <code>y′ = t′x + t</code>. Разобрать 3 примера из <b>«К Однородное ДУ»</b>, решить 2`,
+  `§Ловушки`,
+  `Потеря слагаемого <code>t</code> при подстановке <code>y′ = t′x + t</code> · переход от <code>ln|y| = x + C</code> к <code>y = e^x + C</code> вместо <code>y = C₁e^x</code>`],'4 задачи'],
+ [A,'2,5 ч','a',[
+  `§Теория · вопросы 68–72 — кривые, поверхности, линейный дифференциальный оператор`,
+  `@aigq`,
+  `§Задачи`,
+  `<b>3-16.4</b> какую кривую задаёт <code>4x²−4xy+y²+2x−1=0</code>`,
+  `<b>3-21.3</b> какую кривую задаёт <code>6x²−14xy+y²+2x−1=0</code>`,
+  `<b>3-26.5</b> какую поверхность задаёт уравнение при трёх отрицательных собственных числах`],'3 задачи'],
+ [D,'2,5 ч','d',[
+  `§Доказательства`,
+  `@disc`,
+  `§Практика · производящие функции, неоднородный случай`,
+  `<code>a_n = 5a_(n−1) + 6·7^n</code>, <code>a_0 = 26</code>. Свёртка с учётом неоднородного слагаемого через <code>Σ(7x)^n = 7x/(1−7x)</code>, ответ <code>a_n = 5^(n+1) + 21·7^n</code>`],'2 док-ва · 1 задача'],
+ [R,'45 мин','',[`@rep`]]]},
+
+{n:7,d:'2 сен',w:'ср',ph:1,h:'9 ч',note:'<b>Последний день нового материала.</b> К вечеру вся теория по трём предметам пройдена: 143 формулировки матана, 76 вопросов АиГ, 23 доказательства дискретки. Дальше только воспроизведение и задачи.',b:[
+ [M,'3,0 ч','m',[
+  `§Теория · Дифференциальные уравнения — вторая половина`,
+  `@theory`,
+  `§Практика · ЛДУ первого порядка`,
+  `<b>Метод Бернулли</b> <code>y = uv</code> — разобрать примеры 1 и 3 из <b>«К Линейные ДУ 1-го порядка»</b>, решить 2`,
+  `<b>Интегрирующий множитель</b> <code>μ = e^(∫p dx)</code> — разобрать пример 2, решить 1`,
+  `<b>ОЛДУ n-го порядка</b> 🔴 разобранных примеров нет нигде: составить характеристическое уравнение, построить ФСР по кратностям корней. Обязательно решить <code>y‴+5y″+6y′=0</code> — это билет 3-22.5`,
+  `§Ловушка`,
+  `Не добавляй <code>+C</code> при поиске <code>v(x)</code> внутри метода Бернулли — константа появляется только на шаге <code>u(x)</code>`],'5 задач'],
+ [A,'2,5 ч','a',[
+  `§Теория · вопросы 73–76 — ядро диф. оператора и общее решение`,
+  `@aigq`,
+  `§Задачи`,
+  `<b>3-22.5</b> базис ядра <code>L₂(y) = y‴+5y″+6y′</code> → <code>λ = 0, −2, −3</code> → базис <code>{1, e^(−2x), e^(−3x)}</code>. Это тот же пример, что утром в матане`,
+  `<b>3-27.2</b> может ли ядро <code>L_n</code> иметь бесконечную размерность — нет, размерность равна порядку`,
+  `§Инвентаризация`,
+  `Пройти весь список из 76 вопросов подряд, по 10 секунд на каждый. Плюс или минус. Минусы — рабочий список на дни 8–11`],'2 задачи'],
+ [D,'2,5 ч','d',[
+  `§Доказательства`,
+  `@disc`,
+  `§Практика · код Хэмминга`,
+  `Длина: из <code>2^r ≥ k+r+1</code> для сообщения 2039 бит → <code>r = 12</code>, <code>n = 2051</code>`,
+  `🔴 <b>Декодирование</b> — разобранного примера нет: билет 21 п.5, найти <code>x</code> в <code>1011 0101 01x0</code>. Контрольные биты на позициях-степенях двойки, посчитать синдром при <code>x=0</code> и <code>x=1</code>`],'3 док-ва · 2 задачи'],
+ [R,'45 мин','',[`@rep`]]]},
+
+{n:8,d:'3 сен',w:'чт',ph:2,h:'9 ч',b:[
+ [M,'3,0 ч','m',[
+  `§Прогон вслух`,
+  `Раздел 10 «Интегралов» и Разделы 1–2 «Рядов» — по заголовкам, без конспекта`,
+  `§Практика · признаки сходимости рядов`,
+  `По одной задаче на каждый: Даламбер, радикальный Коши, интегральный признак, ПСС, Лейбниц с классификацией АС/УС`],'5 задач'],
+ [A,'2,5 ч','a',[
+  `§Билеты`,
+  `Письменно, по 25 минут: <b>3-1</b>, <b>3-2</b>, <b>3-8</b>`,
+  `Вслух, по 10 минут: <b>3-3</b>, <b>3-4</b>`],'5 билетов'],
+ [D,'3,0 ч','d',[
+  `§Доказательства`,
+  `@disc`,
+  `§Практика · три типа кодов`,
+  `<b>Рида–Соломона:</b> <code>d = 2t+1 = n−k+1</code>, для модуля 139 и <code>t=6</code> → <code>k=127</code>, степень многочлена 126. Плюс подсчёт наборов вне сфер исправления`,
+  `<b>Циклические полиномиальные:</b> <code>G(x)</code> должен делить <code>x^M+1</code>; кратные множители есть только при чётном <code>M</code>`,
+  `<b>Хаффман:</b> восстановить частоты по готовому коду через дерево и суммы весов`],'1 док-во · 3 задачи'],
+ [R,'45 мин','',[`@rep`]]]},
+
+{n:9,d:'4 сен',w:'пт',ph:2,h:'9 ч',b:[
+ [M,'3,0 ч','m',[
+  `§Прогон вслух`,
+  `Разделы 3–4 «Рядов» и все дифференциальные уравнения`,
+  `§Практика · дифуры и степенные ряды`,
+  `Область сходимости с исследованием границ · разделяющиеся · однородное · ЛДУ методом Бернулли`],'4 задачи'],
+ [A,'2,5 ч','a',[
+  `§Билеты`,
+  `Письменно: <b>3-15</b>, <b>3-18</b>, <b>3-22</b>`,
+  `Вслух: <b>3-7</b>, <b>3-16</b>`],'5 билетов'],
+ [D,'3,0 ч','d',[
+  `§Доказательства — последние три`,
+  `@disc`,
+  `§Практика`,
+  `<b>Фибоначчиева система:</b> сложить два числа поразрядно, затем 🔴 <b>ручная нормализация</b> — в конспекте шаг пропущен. Прописать цепочку свёрток <code>11 → 100</code> и <code>2 → 1001</code> посимвольно. Плюс определение чётности: <code>F_k</code> чётно ⟺ <code>k</code> кратно 3`,
+  `<b>Многочлены над ℤ₃:</b> Фробениус <code>(a+b)³ = a³+b³</code>, неприводимость перебором корней, число делителей`,
+  `🔴 <b>Код Грея как последовательность:</b> <code>G(x) = x ⊕ (x≫1)</code>, рекуррентность бита, формула через <code>C_k^m mod 2</code>`],'3 док-ва · 3 задачи'],
+ [R,'45 мин','',[`@rep`]]]},
+
+{n:10,d:'5 сен',w:'сб',ph:2,h:'9 ч',b:[
+ [M,'3,0 ч','m',[
+  `§Сплошной прогон`,
+  `Все 143 формулировки подряд, темп 12 секунд. Не успел — отметил, пошёл дальше. Второй заход только по отмеченным`,
+  `§Практика · интегралы`,
+  `🔴 <b>Рациональные дроби</b> — разобранных примеров нет: выделить целую часть, разложить знаменатель, метод неопределённых коэффициентов. Решить 3`,
+  `Плюс: исследование несобственного интеграла на сходимость по эталонам, определённый интеграл по Ньютону–Лейбницу`],'5 задач'],
+ [A,'2,5 ч','a',[
+  `§Билеты`,
+  `Письменно: <b>3-19</b>, <b>3-21</b>, <b>3-26</b> · вслух: <b>3-20</b>, <b>3-23</b>`,
+  `§Доказательства АиГ — пять дешёвых`,
+  `Собственные векторы разных собственных чисел линейно независимы · оператор обратим ⟺ нет нулевых собственных чисел · инъективность ⟺ <code>Ker = {θ}</code> · <code>n</code> попарно ортогональных ненулевых векторов независимы · модуль собственного значения унитарного равен 1`],'5 билетов · 5 док-в'],
+ [D,'3,0 ч','d',[
+  `§Практика · последние два типа`,
+  `<b>Наибольшая цепная дробь с заданной суммой:</b> <code>[3; (1,14)]</code> — уравнение самоподобия, квадратное уравнение, ответ <code>−4 + √63</code>`,
+  `<b>Пути по диагоналям клеток</b> и принцип отражения: билет 28 п.4`,
+  `§Микс`,
+  `Шесть задач вперемешку из разных типов, тип не подписан`],'8 задач'],
+ [R,'45 мин','',[`@rep`]]]},
+
+{n:11,d:'6 сен',w:'вс',ph:2,h:'8 ч',note:'<b>Последний день перед окном.</b> Ничего нового. Задача — не выучить, а собрать в кучу и лечь спать вовремя. Завтра расписание может поставить любой из трёх экзаменов.',b:[
+ [M,'2,5 ч','m',[
+  `§Слабые места`,
+  `Только красный список. Зелёное не трогать`,
+  `§Формулы на время`,
+  `Таблица интегралов — 8 минут · таблица Маклорена — 5 минут · эталоны сходимости: <code>1/x^p</code> при <code>p&gt;1</code> для первого рода, <code>p&lt;1</code> для второго — 3 минуты`],'—'],
+ [A,'2,5 ч','a',[
+  `§Билеты — последние пять`,
+  `Письменно: <b>3-27</b>, <b>3-29</b>, <b>3-32</b> · вслух: <b>3-28</b>, <b>3-39</b>`,
+  `Билет <b>3-29</b> состоит из доказательств целиком — самый тяжёлый в пуле, оставлен напоследок намеренно`,
+  `✅ После сегодня все 20 уникальных билетов пройдены`],'5 билетов'],
+ [D,'2,0 ч','d',[
+  `§Полный вариант на время`,
+  `Билет 21 целиком за 90 минут: таймер, чистый лист, конспекты закрыты. Затем разбор каждой ошибки`],'6 задач'],
+ [R,'1,0 ч','',[
+  `§Финальный прогон`,
+  `Все 143 формулировки матана и 76 вопросов АиГ подряд, только отметка «знаю / не знаю». Что не знаешь — прочитать один раз и закрыть`,
+  `Ключи АиГ проговорить вслух: палиндром для самосопряжённых, положительность коэффициентов для скалярного произведения, счёт свободных параметров для многочленов`,
+  `Формулы дискретки: <code>d = 2t+1</code>, <code>2^r ≥ n+1</code>, свёртки Фибоначчи, рекурренты <code>p_k, q_k</code>, <code>φ(p^n)</code>`]]]}
+];
+
+const START = new Date(2026,7,27);   // День 1 — 27 августа 2026
+const WIN_A = new Date(2026,8,7);    // окно допсы открывается
+const WIN_B = new Date(2026,8,30);   // окно допсы закрывается
+const TOTAL = 11;
+const LADDER = [1,3,6];              // сжатая лестница: +1, +3, +6
+
+const BASE_MT = 56;   // разделы 1–9 «Интегралов» уже выучены
+const BASE_AG = 37;   // вопросы АиГ 1–37 уже выучены
+
+function dayIndex(){
+ const t=new Date(); t.setHours(0,0,0,0);
+ const s=new Date(START); s.setHours(0,0,0,0);
+ return Math.floor((t-s)/864e5)+1;
+}
+function daysTo(dt){
+ const t=new Date(); t.setHours(0,0,0,0);
+ return Math.max(0,Math.round((dt-t)/864e5));
+}
+function plural(n,f){const a=n%10,b=n%100;
+ return b>10&&b<20?f[2]:a===1?f[0]:(a>=2&&a<=4)?f[1]:f[2];}
+
+/* ---------- объём накопленного материала на конец дня i ---------- */
+function volume(i){
+ let mt=BASE_MT, ag=BASE_AG;
+ for(let d=1; d<=Math.min(i,7); d++){
+   if(THEORY[d]) mt+=THEORY[d].length;
+   if(AIGQ[d])   ag+=AIGQ[d].length;
+ }
+ return {mt,ag,all:mt+ag,min:Math.round((mt+ag)*12/60)};
+}
+/* ---------- какие дни выпали на точечное повторение ---------- */
+function repDays(i){ return LADDER.map(k=>i-k).filter(n=>n>=1); }
+
+/* ---------- содержимое дня одной строкой, для плашки ---------- */
+function daySummary(n){
+ const d=days.find(x=>x.n===n); if(!d) return '';
+ const bits=[];
+ if(THEORY[n]) bits.push('матан: '+THEORY[n].length+' форм.');
+ if(AIGQ[n])   bits.push('АиГ: в.'+AIGQ[n][0].n+'–'+AIGQ[n][AIGQ[n].length-1].n);
+ if(DISC[n])   bits.push('дискретка: '+DISC[n].length+' док-в');
+ return bits.join(' · ') || 'задачи и билеты';
+}
+
+/* ============================ ПЛАШКА ПОВТОРЕНИЙ ============================ */
+function repBar(){
+ const i=dayIndex();
+ if(i<1||i>TOTAL) return '';
+ const due=repDays(i), v=volume(i);
+ const chips=due.length
+   ? due.map(n=>`<button class="rc" data-jump="${n}" title="${daySummary(n)}">Д${n}<em>${daySummary(n)}</em></button>`).join('')
+   : `<span class="rc rc-none">первый день — точечно нечего</span>`;
+ return `<div class="repbar">
+   <div class="rb-l"><span class="rb-k">Повторить сегодня</span><div class="rb-chips">${chips}</div></div>
+   <div class="rb-r"><span class="rb-k">Сплошной прогон</span>
+     <b>${v.all}</b><span class="rb-u">пунктов · ~${v.min} мин</span></div>
+ </div>`;
+}
+
+/* ============================ РЕНДЕР ДНЯ ============================ */
+function dayCard(x,isToday){
+ const badges=[];
+ if(x.note) badges.push('<span class="badge note">узловой день</span>');
+ const kind=w=> /^задач/.test(w)?'task' : /^док/.test(w)?'proof' : /^билет/.test(w)?'ticket' : null;
+ const forms={task:['задача','задачи','задач'],proof:['док-во','док-ва','док-в'],ticket:['билет','билета','билетов']};
+ const agg={};
+ x.b.forEach(b=>{ if(!b[4]||b[4]==='—') return;
+   String(b[4]).split('·').forEach(p=>{const m=p.trim().match(/^(\d+)\s+(\S+)/); if(!m)return;
+     const k=kind(m[2]); if(k) agg[k]=(agg[k]||0)+ +m[1];});});
+ const order=['task','proof','ticket'].filter(k=>agg[k]);
+ const load=order.length?`<div class="load">`+order.map(k=>`<span>${agg[k]} ${plural(agg[k],forms[k])}</span>`).join('')+`</div>`:'';
+
+ const flist=(rows,mk)=>`<ul class="fl${rows.length>7?' two':''}">`+rows.map(mk).join('')+`</ul>`;
+ const theoryList=n=>!THEORY[n]?'':flist(THEORY[n],r=>
+   `<li class="${r.p?'hasp':''}"><span class="fk ${r.k}">${r.k}</span><span>${r.t}`+
+   (r.p?'<span class="pf">✍ доказательство — на «4» хватит одного, у тебя уже есть</span>':'')+`</span></li>`);
+ const aigList=n=>!AIGQ[n]?'':flist(AIGQ[n],r=>
+   `<li><span class="fk Опр">${r.n}</span><span>${r.t}</span></li>`);
+ const discList=n=>!DISC[n]?'':flist(DISC[n],r=>
+   `<li class="hasp"><span class="fk Теор">Док</span><span>${r.t}<span class="pf">✍ написать целиком</span></span></li>`);
+ const repBlock=n=>{
+   const due=repDays(n), v=volume(n);
+   const pt=due.length?due.map(d=>`<b>Д${d}</b> — ${daySummary(d)}`).join('<br>'):'нечего';
+   return `<ul><li><b>Точечно:</b><br>${pt}</li>`+
+     `<li><b>Сплошной прогон:</b> ${v.all} ${plural(v.all,['пункт','пункта','пунктов'])} `+
+     `(матан ${v.mt} + АиГ ${v.ag}) в темпе 12 секунд — примерно ${v.min} минут</li>`+
+     `<li><b>Красный список:</b> то, что вчера не вспомнилось за 15 секунд</li></ul>`;
+ };
+ const body=items=>{
+   let out='',open=false; const close=()=>{if(open){out+='</ul>';open=false;}};
+   items.forEach(it=>{
+     if(it==='@theory'){close(); out+=theoryList(x.n);}
+     else if(it==='@aigq'){close(); out+=aigList(x.n);}
+     else if(it==='@disc'){close(); out+=discList(x.n);}
+     else if(it==='@rep'){close(); out+=repBlock(x.n);}
+     else if(it.charAt(0)==='§'){close(); out+='<div class="sublabel">'+it.slice(1).trim()+'</div>';}
+     else {if(!open){out+='<ul>';open=true;} out+='<li>'+it+'</li>';}
+   });
+   close(); return out;
+ };
+ const blocks=x.b.map(([name,time,cls,items,cnt])=>
+   `<div class="blk${cls?' k-'+cls:''}"><div class="blk-h"><span class="blk-n">${name}</span>`+
+   (cls?`<span class="tag ${cls}">${cls==='m'?'#матан':cls==='d'?'#дискретка':'#аиг'}</span>`:'')+
+   `<span class="blk-t">${time}</span>`+(cnt&&cnt!=='—'?`<span class="cnt">${cnt}</span>`:'')+
+   `</div>${body(items)}</div>`).join('');
+
+ return `<div class="day${isToday?' today':''}" id="d${x.n}">
+   <div class="day-h"><span class="day-n">День ${x.n}</span><span class="day-d">${x.d}, ${x.w}</span>
+     <span class="spacer"></span>${badges.join(' ')}<span class="day-hrs">${x.h}</span></div>
+   ${load}<div class="blocks">${blocks}</div>
+   ${x.note?`<div class="notebox">${x.note}</div>`:''}</div>`;
+}
+
+/* ============================ ВИДЫ ============================ */
+const phaseMeta={
+ 1:{t:'Фаза 1 · Новый материал',d:'27 августа – 2 сентября · дни 1–7',
+    p:'Семь дней, за которые закрывается вся оставшаяся теория: 87 формулировок матана, 39 вопросов АиГ, 19 доказательств дискретки. Каждый день — три предмета параллельно, потому что дискретка отстала сильнее всех и откладывать её нельзя.'},
+ 2:{t:'Фаза 2 · Воспроизведение',d:'3–6 сентября · дни 8–11',
+    p:'Нового нет. Билеты вслух и письменно, задачи вперемешку, сплошные прогоны теории. К вечеру дня 11 все 20 билетов АиГ пройдены, все 14 типов задач дискретки решены, вся теория прогнана минимум трижды.'}
+};
+function phaseView(ph){
+ const m=phaseMeta[ph], list=days.filter(d=>d.ph===ph), cur=dayIndex();
+ const strip=`<div class="wkstrip">`+list.map(d=>
+   `<button class="wkd${d.n===cur?' now':''}" data-jump="${d.n}"><b>Д${d.n}</b>`+
+   `<span>${d.w} · ${d.h}</span></button>`).join('')+`</div>`;
+ return `<h1>${m.t}</h1><p class="lede">${m.d}</p><div class="weekintro"><p>${m.p}</p></div>`
+   +strip+list.map(d=>dayCard(d,d.n===cur)).join('');
+}
+function examBar(){
+ const a=daysTo(WIN_A), b=daysTo(WIN_B);
+ return `<div class="exam">
+  <div class="exam-i"><span class="exam-k">До открытия окна</span><span class="exam-v">${a}</span>
+    <span class="exam-u">${plural(a,['день','дня','дней'])}</span><span class="exam-d">7 сентября</span></div>
+  <div class="exam-sep"></div>
+  <div class="exam-i"><span class="exam-k">Окно допсы</span><span class="exam-v">7–30</span>
+    <span class="exam-u">сен</span><span class="exam-d">расписание выложат в начале сентября</span></div>
+  <div class="exam-sep"></div>
+  <div class="exam-i"><span class="exam-k">Готовность к</span><span class="exam-v">6</span>
+    <span class="exam-u">сен</span><span class="exam-d">день 11 — последний</span></div>
+ </div>`;
+}
+function todayView(){
+ const i=dayIndex();
+ if(i<1) return `<h1>Спринт начинается 27 августа</h1><p class="lede">План ещё не стартовал.</p>`+examBar();
+ if(i>TOTAL) return `<h1>Спринт пройден</h1><p class="lede">Одиннадцать дней закончились. Дальше — окно допсы.</p>`+examBar();
+ const d=days.find(x=>x.n===i), v=volume(i), pct=Math.round(i/TOTAL*100);
+ return `<div class="hero"><div class="hero-k">Сегодня</div>
+   <div class="hero-v">День ${i} из ${TOTAL} · ${d.d}</div>
+   <div class="hero-s">${phaseMeta[d.ph].t} · до открытия окна ${daysTo(WIN_A)} ${plural(daysTo(WIN_A),['день','дня','дней'])}</div>
+   <div class="prog"><i style="width:${pct}%"></i></div></div>`
+   +examBar()
+   +`<div class="kpis">
+      <div class="kpi"><b>${v.mt}</b><span>формулировок матана</span></div>
+      <div class="kpi"><b>${v.ag}</b><span>вопросов АиГ</span></div>
+      <div class="kpi"><b>${v.min}</b><span>мин на прогон</span></div>
+      <div class="kpi"><b>${TOTAL-i}</b><span>дней осталось</span></div>
+    </div>`
+   +dayCard(d,true);
+}
+
+const pages={};
+pages.how=`
+<h1>Как работает спринт</h1>
+<p class="lede">Одиннадцать дней вместо тридцати восьми. Это не сокращённый старый план, а другая конструкция: здесь вырезано всё, что не нужно для «3» и «4».</p>
+<dl class="fm">
+<dt>сроки</dt><dd>27 августа – 6 сентября · окно допсы 7–30 сентября</dd>
+<dt>режим</dt><dd>8–9 часов в день · матан 3 ч · АиГ 2,5 ч · дискретка 3 ч · повторение 45 мин</dd>
+<dt>цель</dt><dd>«3» уверенно, «4» вероятно по всем трём предметам</dd>
+</dl>
+
+<h2>Что было сделано до старта</h2>
+<div class="tw"><table>
+<tr><th>Предмет</th><th>Готово</th><th>Осталось на спринт</th></tr>
+<tr><td>Матан, теория</td><td>56 из 143 — разделы 1–9 «Интегралов»</td><td><b>87 формулировок</b></td></tr>
+<tr><td>Матан, доказательства</td><td>1 — оценка с модулем</td><td>вырезаны, см. ниже</td></tr>
+<tr><td>АиГ, теория</td><td>вопросы 1–37</td><td><b>39 вопросов</b></td></tr>
+<tr><td>Дискретка, доказательства</td><td>4 — делимость и комбинаторные формулы</td><td><b>19 доказательств</b></td></tr>
+<tr><td>Дискретка, практика</td><td>1 тип — пути по клеткам</td><td><b>14 типов</b></td></tr>
+</table></div>
+
+<h2>Три решения, на которых держится спринт</h2>
+<div class="callout co-ok"><div class="callout-title">1 · Доказательства матана вырезаны почти целиком</div>
+<p>На «3» они не нужны вообще — требуются только определения и теоремы. На «4» нужно одно, и <b>оно у тебя уже выучено</b>: оценка с модулем. Остальные 21 не трогаем.</p>
+<p style="margin-bottom:0">Это освобождает 10–12 часов — почти полтора дня из одиннадцати. Самый дешёвый выигрыш во всём плане.</p></div>
+
+<div class="callout co-key"><div class="callout-title">2 · АиГ учится по частоте, а не по номеру</div>
+<p>Вопросы 1–37 — самая лёгкая и самая редкая половина, она уже сделана. В оставшихся 38–76 сидит всё ценное: <b>самосопряжённые операторы — 13 попаданий в 20 билетах</b>, собственные числа — 10, квадратичные формы — 7.</p>
+<p style="margin-bottom:0">Поэтому день 1 начинается с вопросов 44–48, а не с 38-го. Инвариантные подпространства (3 попадания) ждут до дня 5.</p></div>
+
+<div class="callout co-warn"><div class="callout-title">3 · Дискретка идёт с первого дня, а не после матана</div>
+<p>Матан — предмет с наименьшим риском: 39% пройдено, остальное однотипно, и на «3» с него требуют только формулировки. Дискретка при 4 доказательствах из 23 и 1 типе задач из 15 — это чрезвычайная ситуация.</p>
+<p style="margin-bottom:0">Билет по дискретке — 6 задач, из них 2 теории и 4 практики. Там нельзя ответить наполовину, как в матане.</p></div>
+
+<h2>Что осталось за бортом — осознанно</h2>
+<div class="tw"><table>
+<tr><th>Что</th><th>Сколько</th><th>Почему можно</th></tr>
+<tr><td>Доказательства матана</td><td>20 из 22</td><td>не нужны ни на «3», ни на «4»</td></tr>
+<tr><td>Практика матана</td><td>оставлено 11 типов из 36</td><td>на экзамене просят <i>рассказать</i> теорию, задача идёт бонусом. Оставлены интеграл, ряд на сходимость и дифур — три самых вероятных</td></tr>
+<tr><td>Доказательства АиГ</td><td>5 из 10</td><td>билет целиком из доказательств — это 3-29, вероятность около 10%</td></tr>
+</table></div>
+<p><b>Не вырезано ничего по дискретке.</b> Все 19 доказательств и все 14 типов задач в плане, потому что каждый тип — это одна шестая варианта.</p>
+
+<h2>Если экзамен окажется позже 7 сентября</h2>
+<p>Окно тянется до 30 сентября, и расписание может дать ещё до трёх недель. Тогда дни 12+ идут в поддерживающем режиме: 3 билета АиГ вслух, один блок матана вслух, 6 задач дискретки вперемешку — и добор того, что вырезано, в порядке приоритета из таблицы выше.</p>
+<div class="callout co-bad"><div class="callout-title">Но планировать под это нельзя</div>
+<p style="margin-bottom:0">Расписание выложат в начале сентября, а окно открывается 7-го. Любой из трёх экзаменов может встать на первый же день. Готовым надо быть к 6 сентября — всё, что окно даст сверху, идёт в запас, а не в план.</p></div>
+`;
+
+pages.srs=`
+<h1>Интервальное повторение</h1>
+<p class="lede">В спринте на 11 дней классическая лестница не работает. Здесь другая схема — и вот почему.</p>
+
+<h2>Почему старая лестница ломается</h2>
+<p>Интервалы были +1, +3, +7, +16. Считаем, сколько касаний успевает получить материал при дедлайне на дне 11:</p>
+<div class="tw"><table>
+<tr><th>Выучено</th><th>Касания по старой схеме</th><th class="num">Успевает</th></tr>
+<tr><td>День 1</td><td>2, 4, 8, <s>17</s></td><td class="num">3</td></tr>
+<tr><td>День 4</td><td>5, 7, 11</td><td class="num">3</td></tr>
+<tr><td>День 5</td><td>6, 8, <s>12</s></td><td class="num">2</td></tr>
+<tr><td>День 7</td><td>8, 10, <s>14</s></td><td class="num">2</td></tr>
+</table></div>
+<p>Касание +16 отваливается <b>у всего материала без исключения</b> — семнадцатого дня просто нет. А теория дней 5–7 — это степенные ряды и все дифуры, 41 формулировка, самый свежий и непроверенный кусок.</p>
+
+<h2>Что вместо неё</h2>
+<p>Два слоя, работающих вместе.</p>
+
+<h3>Слой 1 · Точечно — сжатая лестница <b>+1, +3, +6</b></h3>
+<p>Материал дня <code>d</code> возвращается на днях <code>d+1</code>, <code>d+3</code>, <code>d+6</code>. Это даёт по 2–3 полноценных касания каждому дню и укладывается в 11 суток.</p>
+<div class="tw"><table>
+<tr><th class="num">День</th><th>Что повторяешь точечно</th></tr>
+<tr><td class="num">2</td><td>Д1</td></tr><tr><td class="num">3</td><td>Д2</td></tr>
+<tr><td class="num">4</td><td>Д3, Д1</td></tr><tr><td class="num">5</td><td>Д4, Д2</td></tr>
+<tr><td class="num">6</td><td>Д5, Д3</td></tr><tr><td class="num">7</td><td>Д6, Д4, Д1</td></tr>
+<tr><td class="num">8</td><td>Д7, Д5, Д2</td></tr><tr><td class="num">9</td><td>Д8, Д6, Д3</td></tr>
+<tr><td class="num">10</td><td>Д9, Д7, Д4</td></tr><tr><td class="num">11</td><td>Д10, Д8, Д5</td></tr>
+</table></div>
+<p>Это и есть то, что показывает <b>плашка вверху</b> — она видна на любой вкладке, и по чипу с номером дня можно сразу прыгнуть к нужной карточке.</p>
+
+<h3>Слой 2 · Сплошной прогон</h3>
+<p>Каждый день — проход по <b>всем</b> накопленным заголовкам в темпе 12 секунд на пункт. Объём конечен и невелик, поэтому это дешевле любой бухгалтерии:</p>
+<div class="tw"><table>
+<tr><th class="num">День</th><th class="num">Матан</th><th class="num">АиГ</th><th class="num">Всего</th><th class="num">Минут</th></tr>
+<tr><td class="num">1</td><td class="num">66</td><td class="num">42</td><td class="num">108</td><td class="num">22</td></tr>
+<tr><td class="num">4</td><td class="num">102</td><td class="num">61</td><td class="num">163</td><td class="num">33</td></tr>
+<tr><td class="num">7</td><td class="num">143</td><td class="num">76</td><td class="num">219</td><td class="num">44</td></tr>
+<tr><td class="num">11</td><td class="num">143</td><td class="num">76</td><td class="num">219</td><td class="num">44</td></tr>
+</table></div>
+<p>Не вспомнил за 15 секунд — <b>отметил красным и пошёл дальше</b>. Не останавливаешься разбираться: разбор идёт завтра, в блоке красного списка.</p>
+
+<h2>Как выглядит блок повторения в дне</h2>
+<div class="tw"><table>
+<tr><th>Часть</th><th class="num">Время</th><th>Что делаешь</th></tr>
+<tr><td>Точечно</td><td class="num">15 мин</td><td>Дни из плашки — полное воспроизведение вслух</td></tr>
+<tr><td>Сплошной прогон</td><td class="num">20–30 мин</td><td>Все накопленные заголовки, 12 секунд на пункт</td></tr>
+<tr><td>Красный список</td><td class="num">5–10 мин</td><td>Только то, что вчера не далось</td></tr>
+</table></div>
+<p>Дважды за спринт — <b>медленный полный прогон с разбором</b>, а не на скорость: на дне 6 (середина) и на дне 11 (финал).</p>
+
+<h2>Дискретка повторяется иначе</h2>
+<p>Доказательства в прогон заголовками не влезают — их надо <b>писать</b>. Схема: каждое доказательство пишется целиком в день изучения и ещё раз в дни 10–11. Девятнадцать доказательств на два дня — примерно по часу.</p>
+<p>Задачи повторяются один раз: тип, разобранный в день <code>d</code>, всплывает в миксе дней 10–11 <b>с другими числами</b>. Если решать ту же задачу, память подставит запомненный ответ.</p>
+
+<div class="callout co-bad"><div class="callout-title">Что теряется, честно</div>
+<p>Интервал в 16 дней — это то, что переводит материал в долгую память. Его здесь нет и быть не может.</p>
+<p style="margin-bottom:0">К 7 сентября ты будешь помнить всё, но <b>помнить непрочно</b>. Если экзамены разъедутся по окну и последний окажется в двадцатых числах, к нему часть выученного просядет. Тогда нужен поддерживающий режим: 30 минут сплошного прогона каждый день после первого экзамена, иначе третий сдашь хуже первого.</p></div>
+`;
+
+pages.map=`
+<h1>Карта тем АиГ</h1>
+<p class="lede">Частотная карта по 20 уникальным вариантам билетов. Она задаёт порядок дней 1–7: сначала то, что встречается в каждом втором билете.</p>
+<div class="callout co-key"><div class="callout-title">Билеты дублируются</div>
+<p style="margin-bottom:0"><b>3-4 ≡ 3-31</b>, <b>3-7 ≡ 3-10 ≡ 3-37</b>, <b>3-8 ≡ 3-11</b>, <b>3-19 ≡ 3-46</b>. Из 25 фото уникальных вариантов 20 — их и прогоняем в дни 8–11.</p></div>
+<div class="tw"><table>
+<tr><th>Тема</th><th class="num">Попаданий</th><th class="num">Учим</th></tr>
+<tr><td><b>Самосопряжённый и сопряжённый оператор</b></td><td class="num">13</td><td class="num">Д2</td></tr>
+<tr><td><b>Собственные числа и векторы</b></td><td class="num">10</td><td class="num">Д1</td></tr>
+<tr><td>Линейная оболочка</td><td class="num">8</td><td class="num">сделано</td></tr>
+<tr><td>Ядро и образ, ранг и дефект</td><td class="num">8</td><td class="num">сделано</td></tr>
+<tr><td>Квадратичные формы</td><td class="num">7</td><td class="num">Д3</td></tr>
+<tr><td>Ортогональность, Грам–Шмидт</td><td class="num">7</td><td class="num">сделано</td></tr>
+<tr><td>Норма и расстояние через интеграл</td><td class="num">6</td><td class="num">сделано</td></tr>
+<tr><td>Пространства многочленов</td><td class="num">5</td><td class="num">сделано</td></tr>
+<tr><td>Сумма и прямая сумма подпространств</td><td class="num">5</td><td class="num">сделано</td></tr>
+<tr><td>Матрица перехода и координаты</td><td class="num">5</td><td class="num">сделано</td></tr>
+<tr><td>Группы, билинейные формы</td><td class="num">5</td><td class="num">Д4</td></tr>
+<tr><td>Унитарный и ортогональный оператор</td><td class="num">4</td><td class="num">Д4</td></tr>
+<tr><td>Характеристический многочлен</td><td class="num">3</td><td class="num">Д1</td></tr>
+<tr><td>Инвариантные подпространства</td><td class="num">3</td><td class="num">Д5</td></tr>
+<tr><td>Кривые и поверхности 2-го порядка</td><td class="num">3</td><td class="num">Д6</td></tr>
+<tr><td>Линейный дифференциальный оператор</td><td class="num">2</td><td class="num">Д6–Д7</td></tr>
+</table></div>
+
+<h2>Три ключа</h2>
+<div class="callout co-key"><div class="callout-title">Ключ 1 · Читай произведение задом наперёд</div>
+<p>Произведение самосопряжённых самосопряжённо ⟺ запись читается одинаково в обе стороны, потому что <code>(XY)* = Y*X*</code>.</p>
+<div class="tw"><table>
+<tr><th>Выражение</th><th>Наоборот</th><th>Ответ</th></tr>
+<tr><td><code>ABA</code></td><td><code>ABA</code></td><td>да</td></tr>
+<tr><td><code>BA²B = BAAB</code></td><td><code>BAAB</code></td><td>да</td></tr>
+<tr><td><code>A + 2B</code></td><td>сумма</td><td>да</td></tr>
+<tr><td><code>BABA</code></td><td><code>ABAB</code></td><td>нет</td></tr>
+<tr><td><code>BA − AB</code></td><td><code>−(BA−AB)</code></td><td>нет, антиэрмитов</td></tr>
+</table></div>
+<p style="margin-bottom:0">Ловушка 3-32.3: <code>(A*B + AB*)* = B*A + BA*</code> — это <b>не</b> исходное выражение. Ответ «нет», хотя вид провоцирует сказать «да».</p></div>
+
+<div class="callout co-key"><div class="callout-title">Ключ 2 · Диагональное скалярное произведение</div>
+<p>Для <code>(x,y) = Σ c_i·x_i·y_i</code> это скалярное произведение <b>⟺ все c_i &gt; 0</b>. Во всех четырёх билетах ответ «нет», но балл дают за нарушенную аксиому с контрпримером.</p></div>
+
+<div class="callout co-key"><div class="callout-title">Ключ 3 · Пространство многочленов = счёт свободных параметров</div>
+<p style="margin-bottom:0">Выписать общий вид → сосчитать независимые коэффициенты → это размерность, а «единичные» элементы дают базис.</p></div>
+`;
+
+pages.gaps=`
+<h1>Пробелы в конспектах</h1>
+<p class="lede">Пять мест, где разобранного примера нет и придётся разбираться с нуля. Каждое привязано к дню, когда закрывается.</p>
+
+<div class="callout co-bad"><div class="callout-title">ОЛДУ n-го порядка · День 7</div>
+<p>Уравнений вида <code>y‴+5y″+6y′=0</code> нет ни в одном конспекте. При этом это <b>единственный тип, который спрашивают на двух экзаменах сразу</b>: в матане как ФСР, в АиГ как базис ядра дифференциального оператора (билеты 3-22.5 и 3-27.2).</p>
+<p style="margin-bottom:0">Поэтому день 7 построен как стык: утром матан даёт ФСР, днём АиГ использует ровно её. Один материал — два экзамена.</p></div>
+
+<div class="tw"><table>
+<tr><th>Пробел</th><th>Чего нет</th><th class="num">День</th></tr>
+<tr><td>ОЛДУ n-го порядка</td><td>характеристическое уравнение, ФСР по кратностям корней</td><td class="num">7</td></tr>
+<tr><td>Декодирование Хэмминга</td><td>есть только подсчёт длины; синдром и позиции контрольных бит не разобраны</td><td class="num">7</td></tr>
+<tr><td>Нормализация в фибоначчиевой системе</td><td>шаг свёрток пропущен словами «последовательно применяя правила»</td><td class="num">9</td></tr>
+<tr><td>Код Грея как последовательность</td><td>задача не доделана: условие про <code>a₀=83</code>, а решение считает от 141</td><td class="num">9</td></tr>
+<tr><td>Рациональные дроби</td><td>теория разложения есть, решённых примеров ноль</td><td class="num">10</td></tr>
+</table></div>
+
+<h2>Ошибка в билете 43</h2>
+<p>Формула Паскаля напечатана как <code>C_n^k = C_(n−1)^k + C_(n−1)^(n−k)</code>. Верно — <code>C_(n−1)^k + C_(n−1)^(k−1)</code>. В самом доказательстве в файле используется правильная форма, учить надо её. Разбирается на дне 8.</p>
+
+<h2>Чего я не могу проверить</h2>
+<ul>
+<li><b>Совпадают ли конспекты с курсом.</b> План построен по 15 файлам, что есть. Если в курсе есть темы, которых нет ни в одном из них, они для меня невидимы.</li>
+<li><b>Репрезентативны ли 4 билета по дискретке.</b> Если реальный пул шире по <i>типам</i>, а не только по номерам, там слепое пятно.</li>
+<li><b>Найдётся ли задачник по матану.</b> Разобранных примеров в конспектах около 45. Для повторов нужны новые задачи с другими числами.</li>
+</ul>
+`;
+
+/* ============================ НАВИГАЦИЯ ============================ */
+const views={
+ today:{crumb:'Спринт / <b>Сегодня</b>',render:todayView},
+ how:{crumb:'Спринт / <b>Как работает спринт</b>',render:()=>pages.how},
+ srs:{crumb:'Спринт / <b>Интервальное повторение</b>',render:()=>pages.srs},
+ map:{crumb:'Спринт / <b>Карта тем АиГ</b>',render:()=>pages.map},
+ gaps:{crumb:'Спринт / <b>Пробелы в конспектах</b>',render:()=>pages.gaps},
+ p1:{crumb:'Спринт / План / <b>Фаза 1 · Новый материал</b>',render:()=>phaseView(1)},
+ p2:{crumb:'Спринт / План / <b>Фаза 2 · Воспроизведение</b>',render:()=>phaseView(2)}
+};
+const treeSpec=[
+ {f:'Сейчас',items:[['today','Сегодня','что делать прямо сейчас']]},
+ {f:'План',items:[['p1','Фаза 1 · Новый материал','дни 1–7'],['p2','Фаза 2 · Воспроизведение','дни 8–11']]},
+ {f:'Метод',items:[['how','Как работает спринт','что вырезано и почему'],
+                   ['srs','Интервальное повторение','+1, +3, +6 и прогон'],
+                   ['map','Карта тем АиГ','частоты и три ключа'],
+                   ['gaps','Пробелы в конспектах','где примеров нет']]}
+];
+
+const tree=document.getElementById('tree');
+tree.innerHTML=treeSpec.map(g=>
+ `<div class="folder"><div class="folder-lbl">${g.f}</div>`+
+ g.items.map(([k,t,s])=>`<button class="nav" data-go="${k}"><span class="dot"></span>${t}<small>${s}</small></button>`).join('')+
+ `</div>`).join('');
+
+const note=document.getElementById('note'), crumb=document.getElementById('crumb');
+const sb=document.getElementById('sb'), scrim=document.getElementById('scrim');
+const rbar=document.getElementById('rbar');
+function closePanel(){ sb.classList.remove('open'); scrim.classList.remove('open'); }
+
+function go(k){
+ closePanel();
+ const v=views[k]||views.today;
+ note.innerHTML=v.render();
+ crumb.innerHTML=v.crumb;
+ const navs=document.querySelectorAll('.nav');
+ for(var i=0;i<navs.length;i++) navs[i].classList.toggle('on',navs[i].getAttribute('data-go')===k);
+ window.scrollTo(0,0);
+ try{ history.replaceState(null,'','#'+k); }catch(e){}
+}
+document.addEventListener('click',function(e){
+ if(!e.target.closest) return;
+ var b=e.target.closest('[data-go]');
+ if(b){ e.preventDefault(); go(b.getAttribute('data-go')); return; }
+ var j=e.target.closest('[data-jump]');
+ if(j){
+   var n=j.getAttribute('data-jump');
+   var el=document.getElementById('d'+n);
+   if(!el){ var d=days.find(function(x){return x.n=== +n;});
+            if(d){ go('p'+d.ph); el=document.getElementById('d'+n); } }
+   if(el) el.scrollIntoView({block:'start'});
+ }
+});
+document.getElementById('menu').onclick=function(){ sb.classList.toggle('open'); scrim.classList.toggle('open'); };
+scrim.onclick=closePanel;
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closePanel(); });
+document.getElementById('theme').onclick=function(){
+ var r=document.documentElement;
+ var cur=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+ r.setAttribute('data-theme',cur==='dark'?'light':'dark');
+};
+
+try{
+ rbar.innerHTML=repBar();
+ go((location.hash||'#today').slice(1));
+}catch(err){
+ note.innerHTML='<h1>Страница не собралась</h1><p class="lede">Скрипт упал при запуске.</p><pre style="white-space:pre-wrap;background:var(--bg-alt);border:1px solid var(--border);border-radius:6px;padding:12px;font-family:var(--mono);font-size:12.5px">'+String(err&&err.message||err)+'</pre>';
+}
+
+</script>
+</body>
+</html>
